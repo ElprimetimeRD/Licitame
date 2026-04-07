@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EDES-LP-NGR-01-2025 · Ofertas Económicas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080c;
+    --surface: #0e1017;
+    --surface2: #14151e;
+    --border: #1c1d2a;
+    --border2: #252638;
+    --text: #e2e4ea;
+    --text2: #8b8da0;
+    --text3: #4a4c5e;
+    --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,.12);
+    --green: #10b981;
+    --green-dim: rgba(16,185,129,.1);
+    --indigo: #818cf8;
+    --indigo-dim: rgba(129,140,248,.1);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,.1);
+    --cyan: #38bdf8;
+    --font: 'Outfit', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:var(--font); min-height:100vh; overflow-x:hidden; }
+  input, textarea, button { font-family:inherit; }
+
+  /* Noise overlay */
+  body::before {
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  #app { position:relative; z-index:1; }
+
+  /* Login screen */
+  .login-wrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .login-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:20px;
+    padding:48px 36px; max-width:420px; width:100%; text-align:center;
+    box-shadow: 0 24px 80px rgba(0,0,0,.5);
+  }
+  .login-card .tag { font-size:10px; letter-spacing:3px; color:var(--amber); font-weight:700; margin-bottom:8px; }
+  .login-card h1 { font-size:24px; font-weight:800; color:#fff; margin-bottom:4px; }
+  .login-card .sub { font-size:13px; color:var(--text2); margin-bottom:24px; }
+  .login-card .status-dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px; animation: pulse 2s infinite; }
+  .login-card .status-dot.online { background:var(--green); box-shadow:0 0 8px var(--green); }
+  .login-card .status-dot.offline { background:var(--red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .login-card .status { font-size:11px; color:var(--text2); margin-bottom:20px; display:flex; align-items:center; justify-content:center; }
+  .login-card .info-box {
+    background:var(--bg); border:1px solid var(--border); border-radius:12px;
+    padding:16px; text-align:left; margin-bottom:24px;
+  }
+  .login-card .info-box p { font-size:12px; color:var(--text2); line-height:1.8; }
+  .login-card .info-box strong { color:#fff; }
+  .login-input {
+    width:100%; padding:14px 18px; font-size:16px; border-radius:12px;
+    border:1px solid var(--border2); background:var(--surface2); color:#fff;
+    outline:none; margin-bottom:14px; transition: border-color .2s;
+  }
+  .login-input:focus { border-color:var(--amber); }
+  .login-btn {
+    width:100%; padding:14px; font-size:16px; font-weight:700; border-radius:12px;
+    border:none; background:var(--amber); color:#000; cursor:pointer;
+    transition: transform .1s, box-shadow .2s;
+  }
+  .login-btn:active { transform:scale(.97); }
+  .login-btn:hover { box-shadow:0 4px 20px rgba(245,158,11,.3); }
+  .login-users { margin-top:16px; font-size:11px; color:var(--text3); }
+
+  /* Main app */
+  .main { padding:12px 10px 40px; max-width:1700px; margin:0 auto; }
+
+  /* Header */
+  .header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .header .tag { font-size:9px; letter-spacing:3px; color:var(--amber); font-weight:700; }
+  .header h1 { font-size:17px; font-weight:800; color:#fff; margin-top:1px; }
+  .header .pills { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+  .pill {
+    font-size:10px; padding:3px 10px; border-radius:6px;
+    border:1px solid; font-weight:600; white-space:nowrap;
+  }
+  .pill.me { color:var(--amber); background:var(--amber-dim); border-color:rgba(245,158,11,.2); }
+  .pill.online { color:var(--green); background:var(--green-dim); border-color:rgba(16,185,129,.2); }
+  .pill.user { color:var(--indigo); background:var(--indigo-dim); border-color:rgba(129,140,248,.2); }
+
+  /* Action bar */
+  .actions { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px; }
+  .act-btn {
+    padding:7px 14px; font-size:11px; font-weight:600; border-radius:8px;
+    border:1px solid; cursor:pointer; white-space:nowrap; transition: transform .1s;
+  }
+  .act-btn:active { transform:scale(.95); }
+  .act-btn.green { background:var(--green-dim); border-color:rgba(16,185,129,.25); color:var(--green); }
+  .act-btn.amber { background:var(--amber-dim); border-color:rgba(245,158,11,.25); color:var(--amber); }
+  .act-btn.indigo { background:var(--indigo-dim); border-color:rgba(129,140,248,.25); color:var(--indigo); }
+  .act-btn.red { background:var(--red-dim); border-color:rgba(239,68,68,.25); color:var(--red); }
+
+  /* Import panel */
+  .import-panel {
+    background:var(--indigo-dim); border:1px solid rgba(129,140,248,.2);
+    border-radius:12px; padding:14px; margin-bottom:8px;
+  }
+  .import-panel textarea {
+    width:100%; min-height:50px; padding:10px; font-size:11px;
+    border-radius:8px; border:1px solid var(--border); background:var(--bg);
+    color:#fff; outline:none; font-family:var(--mono); resize:vertical;
+  }
+
+  /* Info bar */
+  .info-bar {
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:6px 12px; font-size:10px; color:var(--text3); margin-bottom:8px;
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+  }
+  .info-bar strong { color:var(--green); }
+
+  /* Table */
+  .table-wrap { overflow-x:auto; border-radius:10px; border:1px solid var(--border); }
+  table { width:100%; border-collapse:collapse; font-size:11px; }
+  thead th {
+    padding:8px 6px; font-size:9px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.5px; color:var(--text3); text-align:center;
+    border-bottom:2px solid var(--border); white-space:nowrap;
+    background:var(--surface); position:sticky; top:0; z-index:2;
+  }
+  tbody td { padding:7px 6px; vertical-align:middle; border-bottom:1px solid var(--border); }
+  tbody tr { transition: background .15s; }
+  tbody tr:hover { background:rgba(255,255,255,.02); }
+
+  .price-input {
+    width:100px; padding:6px; font-size:13px; border-radius:6px;
+    border:1px solid var(--border2); background:var(--bg); color:#fff;
+    outline:none; text-align:center; font-family:var(--mono); font-weight:600;
+    transition: border-color .2s;
+  }
+  .price-input:focus { border-color:var(--amber); box-shadow:0 0 0 2px rgba(245,158,11,.15); }
+
+  .medal { font-size:18px; }
+  .rank-num { font-family:var(--mono); font-weight:700; color:var(--text3); }
+  .proj-name { font-weight:700; color:#fff; font-size:13px; }
+  .proj-dev { color:var(--text2); font-size:10px; }
+  .mw { font-family:var(--mono); font-weight:700; color:var(--cyan); text-align:center; }
+  .price-cell { text-align:center; font-family:var(--mono); font-size:11px; }
+  .price-cell.mine { background:rgba(245,158,11,.05); }
+  .price-cell.other { color:var(--indigo); }
+  .price-cell.best { color:var(--green); font-weight:700; }
+  .price-cell.empty { color:var(--text3); opacity:.3; }
+  .cum-ok { color:var(--green); font-family:var(--mono); font-weight:600; text-align:center; }
+  .cum-over { color:var(--red); font-family:var(--mono); font-weight:600; text-align:center; }
+  .row-ok { background:rgba(16,185,129,.03); }
+  .row-over { background:rgba(239,68,68,.04); }
+
+  /* Toast */
+  .toast {
+    position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:999;
+    background:var(--surface2); border:1px solid rgba(245,158,11,.3); border-radius:12px;
+    padding:12px 24px; font-size:13px; color:var(--amber); font-weight:600;
+    box-shadow:0 12px 40px rgba(0,0,0,.6); max-width:90%; text-align:center;
+    animation: toastIn .3s ease;
+  }
+  @keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(-12px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+  /* Footer */
+  .footer { margin-top:12px; font-size:10px; color:var(--text3); display:flex; gap:14px; flex-wrap:wrap; }
+
+  /* Responsive */
+  @media(max-width:600px) {
+    .login-card { padding:32px 20px; }
+    .main { padding:8px 6px 30px; }
+    .header h1 { font-size:15px; }
+    .price-input { width:85px; font-size:12px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- Firebase SDK (compat mode for simplicity) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<!-- React via CDN -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ═══════════════════════════════════════
+// PROYECTOS DE LA LICITACIÓN
+// ═══════════════════════════════════════
+const PROJECTS = [
+  { id:"2",  nm:"Dicayagua Solar Park",    dv:"MAGNETAR",       mw:145   },
+  { id:"4",  nm:"Mella Solar Project",      dv:"Mella Solar Power", mw:100 },
+  { id:"5",  nm:"P. Solar Dom. Azul II",    dv:"Zenith",         mw:96.8  },
+  { id:"7",  nm:"P. Solar Taino I",         dv:"Taino",          mw:84.7  },
+  { id:"8",  nm:"Ardavin Solar",            dv:"MAGNETAR",       mw:83.4  },
+  { id:"9",  nm:"P. Solar Dom. Azul",       dv:"Zenith",         mw:82.9  },
+  { id:"10", nm:"Peravia Solar II",         dv:"AES",            mw:70    },
+  { id:"11", nm:"P. Solar Santa Clara",     dv:"Santa Clara",    mw:48.3  },
+  { id:"12", nm:"P. Solar El Guincho",      dv:"AKUO",           mw:65    },
+  { id:"13", nm:"WCGF V - Mata Palma",      dv:"BASS-Dominion",  mw:54.6  },
+  { id:"14", nm:"P. Solar FV Solsur",       dv:"Solsur Company", mw:50    },
+  { id:"16", nm:"P. Solar Payita II",       dv:"ECOENER",        mw:50    },
+  { id:"18", nm:"P. Solar Tornasol",        dv:"EGE Haina",      mw:48.3  },
+  { id:"19", nm:"P. Solar Esperanza II",    dv:"EGE Haina",      mw:48.3  },
+  { id:"20", nm:"P. Solar Girasol 2",        dv:"EGE Haina",      mw:48.3  },
+  { id:"21", nm:"WCGF IV - Mata Palma",     dv:"BASS-Dominion",  mw:48.1  },
+  { id:"23", nm:"Guayubin Solar II",        dv:"BASS-Dominion",  mw:44.7  },
+  { id:"24", nm:"Eco Sur (Eco Este)",       dv:"RAAS SOLAR",     mw:39.4  },
+  { id:"25", nm:"P. FV Botoncillo",         dv:"Galileo Energia",mw:44.2  },
+];
+const CAP_MAX = 600;
+
+// ═══════════════════════════════════════
+// FIREBASE CONFIG — HARDCODED
+// ═══════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBdAg6QXdQ3Ipe2C5kVppsG4jAI6rJ7MRM",
+  authDomain: "licitame-736d3.firebaseapp.com",
+  databaseURL: "https://licitame-736d3-default-rtdb.firebaseio.com",
+  projectId: "licitame-736d3",
+  storageBucket: "licitame-736d3.firebasestorage.app",
+  messagingSenderId: "862184192864",
+  appId: "1:862184192864:web:314a196e908a016d4cbc05",
+  measurementId: "G-4SDCJVRZ0C"
+};
+
+// ═══════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════
+function enc(obj) { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+function dec(str) {
+  try { return JSON.parse(decodeURIComponent(escape(atob(str.trim().replace(/\s/g,""))))); }
+  catch { return null; }
+}
+
+function Medal({ r }) {
+  if (r===1) return <span className="medal">🥇</span>;
+  if (r===2) return <span className="medal">🥈</span>;
+  if (r===3) return <span className="medal">🥉</span>;
+  return <span className="rank-num">#{r}</span>;
+}
+
+// ═══════════════════════════════════════
+// APP
+// ═══════════════════════════════════════
+function App() {
+  const [firebaseReady, setFirebaseReady] = useState(false);
+  const [myName, setMyName] = useState("");
+  const [joined, setJoined] = useState(false);
+  const [allData, setAllData] = useState({});
+  const [onlineUsers, setOnlineUsers] = useState({});
+  const [inputs, setInputs] = useState({});
+  const [importText, setImportText] = useState("");
+  const [showImport, setShowImport] = useState(false);
+  const [filter, setFilter] = useState("");
+  const [toast, setToast] = useState("");
+  const [loading, setLoading] = useState(true);
+  const toastRef = useRef(null);
+  const dbRef = useRef(null);
+  const presenceRef = useRef(null);
+
+  const flash = (msg) => {
+    setToast(msg);
+    clearTimeout(toastRef.current);
+    toastRef.current = setTimeout(() => setToast(""), 4000);
+  };
+
+  // ── Initialize Firebase ──
+  useEffect(() => {
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(FIREBASE_CONFIG);
+      }
+      dbRef.current = firebase.database();
+      setFirebaseReady(true);
+    } catch(e) {
+      console.error("Firebase init error:", e);
+    }
+    setLoading(false);
+  }, []);
+
+  // ── Listen for ALL price data in real-time ──
+  useEffect(() => {
+    if (!firebaseReady || !dbRef.current) return;
+    const ref = dbRef.current.ref("prices");
+    const handler = ref.on("value", (snap) => {
+      const data = snap.val() || {};
+      setAllData(data);
+      // Sync local inputs with server — if server has no data for me, clear inputs
+      if (myName) {
+        const safeKey = myName.replace(/[.#$\/\[\]]/g, "_");
+        const myServerData = data[safeKey] || {};
+        setInputs(myServerData);
+      }
+    });
+    return () => ref.off("value", handler);
+  }, [firebaseReady, myName]);
+
+  // ── Listen for online users ──
+  useEffect(() => {
+    if (!firebaseReady || !dbRef.current) return;
+    const ref = dbRef.current.ref("presence");
+    const handler = ref.on("value", (snap) => {
+      setOnlineUsers(snap.val() || {});
+    });
+    return () => ref.off("value", handler);
+  }, [firebaseReady]);
+
+  // ── Set presence on join ──
+  useEffect(() => {
+    if (!firebaseReady || !joined || !myName || !dbRef.current) return;
+    const safeKey = myName.replace(/[.#$\/\[\]]/g, "_");
+    const ref = dbRef.current.ref("presence/" + safeKey);
+    ref.set({ name: myName, ts: firebase.database.ServerValue.TIMESTAMP });
+    ref.onDisconnect().remove();
+    presenceRef.current = ref;
+    return () => { if (presenceRef.current) presenceRef.current.remove(); };
+  }, [firebaseReady, joined, myName]);
+
+  // ── Save price to Firebase ──
+  const savePrice = (projId, val) => {
+    setInputs(prev => ({ ...prev, [projId]: val }));
+    if (!dbRef.current || !myName) return;
+    const safeKey = myName.replace(/[.#$\/\[\]]/g, "_");
+    const ref = dbRef.current.ref("prices/" + safeKey + "/" + projId);
+    if (val === "" || val === undefined) {
+      ref.remove();
+    } else {
+      ref.set(val);
+    }
+  };
+
+  // ── Join ──
+  const handleJoin = () => {
+    const n = myName.trim();
+    if (!n) return;
+    setMyName(n);
+    const safeKey = n.replace(/[.#$\/\[\]]/g, "_");
+    setInputs(allData[safeKey] || {});
+    setJoined(true);
+  };
+
+  const handleImport = () => {
+    if (!importText.trim()) { flash("⚠️ Pega un código primero"); return; }
+    const obj = dec(importText);
+    if (!obj) { flash("❌ Código inválido"); return; }
+    if (obj.n && obj.p && dbRef.current) {
+      const safeKey = obj.n.replace(/[.#$\/\[\]]/g, "_");
+      Object.entries(obj.p).forEach(([pid, val]) => {
+        dbRef.current.ref("prices/" + safeKey + "/" + pid).set(val);
+      });
+      flash(`✅ Importado: ${obj.n} — ${Object.keys(obj.p).length} precios`);
+    } else if (obj.all && dbRef.current) {
+      Object.entries(obj.all).forEach(([u, pr]) => {
+        const sk = u.replace(/[.#$\/\[\]]/g, "_");
+        Object.entries(pr).forEach(([pid, val]) => {
+          dbRef.current.ref("prices/" + sk + "/" + pid).set(val);
+        });
+      });
+      flash(`✅ Importado: ${Object.keys(obj.all).join(", ")}`);
+    } else { flash("❌ Formato no reconocido"); return; }
+    setImportText(""); setShowImport(false);
+  };
+
+  const handleReset = () => {
+    if (!confirm("⚠️ ¿BORRAR todos TUS precios del servidor?")) return;
+    const safeKey = myName.replace(/[.#$\/\[\]]/g, "_");
+    if (dbRef.current) {
+      dbRef.current.ref("prices/" + safeKey).remove();
+      dbRef.current.ref("presence/" + safeKey).remove();
+    }
+    setInputs({});
+    flash("🗑 Tus precios fueron borrados");
+  };
+
+  const handleResetAll = () => {
+    const pwd = prompt("🔐 Ingresa la clave de administrador:");
+    if (pwd !== "EGE2025") { flash("❌ Clave incorrecta"); return; }
+    if (!confirm("🔴 ¿BORRAR TODOS los datos de TODAS las personas?")) return;
+    if (dbRef.current) {
+      dbRef.current.ref("prices").remove();
+      dbRef.current.ref("presence").remove();
+    }
+    setInputs({});
+    setAllData({});
+    flash("🗑 TODOS los datos fueron borrados");
+  };
+
+  // ═══════════════════════════════════════
+  // RANKING
+  // ═══════════════════════════════════════
+  const safeMyKey = myName.replace(/[.#$\/\[\]]/g, "_");
+  const users = Object.keys(allData).filter(u => {
+    const d = allData[u];
+    return d && (Object.keys(d).length > 0 || u === safeMyKey);
+  });
+  const others = users.filter(u => u !== safeMyKey);
+
+  const ranked = PROJECTS.map(p => {
+    const byUser = {};
+    let minPEO = null;
+    users.forEach(u => {
+      const v = allData[u]?.[p.id];
+      if (v != null && v !== "") {
+        const num = parseFloat(v);
+        if (!isNaN(num)) { byUser[u] = num; if (minPEO === null || num < minPEO) minPEO = num; }
+      }
+    });
+    return { ...p, byUser, minPEO, pce: minPEO };
+  });
+
+  const has = ranked.filter(p => p.pce !== null);
+  const no = ranked.filter(p => p.pce === null);
+  has.sort((a,b) => a.pce !== b.pce ? a.pce - b.pce : b.mw - a.mw);
+  has.forEach((p,i) => { p.rank = i + 1; });
+  let cum = 0;
+  has.forEach(p => { cum += p.mw; p.cum = cum; p.ok = cum <= CAP_MAX; });
+  const sorted = [...has, ...no];
+
+  const onlineNames = Object.values(onlineUsers).map(u => u.name);
+  const onlineCount = onlineNames.length;
+
+  // ── Export to Excel/CSV ──
+  const handleExportExcel = () => {
+    if (!has.length && !no.length) { flash("⚠️ No hay datos para exportar"); return; }
+    const BOM = "\uFEFF";
+    const headers = ["#", "Proyecto", "Desarrollador", "MWn", myName];
+    others.forEach(u => headers.push(u));
+    headers.push("Precio Menor", "MW Acum.", "Estado");
+
+    const rows = sorted.map(p => {
+      const isR = p.rank != null;
+      const row = [
+        isR ? p.rank : "",
+        p.nm,
+        p.dv,
+        p.mw,
+        p.byUser[safeMyKey] != null ? p.byUser[safeMyKey] : ""
+      ];
+      others.forEach(u => {
+        row.push(p.byUser[u] != null ? p.byUser[u] : "");
+      });
+      row.push(p.minPEO != null ? p.minPEO : "");
+      row.push(isR ? p.cum.toFixed(1) : "");
+      row.push(isR ? (p.ok ? "Dentro" : "Excede") : "Sin precio");
+      return row;
+    });
+
+    const csvContent = BOM + [headers, ...rows].map(r =>
+      r.map(cell => {
+        const s = String(cell);
+        return s.includes(",") || s.includes('"') || s.includes("\n")
+          ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(",")
+    ).join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const now = new Date();
+    const ts = now.toISOString().slice(0,16).replace(/[T:]/g, "-");
+    a.href = url;
+    a.download = `Licitacion_Ranking_${ts}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    flash(`✅ Excel descargado con ${sorted.length} proyectos`);
+  };
+
+  // ═══════════════════════════════════════
+  // RENDER
+  // ═══════════════════════════════════════
+
+  if (loading) return (
+    <div className="login-wrap">
+      <div style={{color:  "var(--text3)", fontSize:14}}>Cargando...</div>
+    </div>
+  );
+
+  // Login screen
+  if (!joined) return (
+    <div className="login-wrap">
+      <div className="login-card">
+        <div className="tag">EDES-LP-NGR-01-2025</div>
+        <h1>Ofertas Económicas</h1>
+        <p className="sub">Generación Renovable — Tracker en Vivo</p>
+        <div className="status">
+          <span className={"status-dot " + (firebaseReady ? "online" : "offline")}></span>
+          {firebaseReady ? `Conectado · ${onlineCount} online` : "Desconectado"}
+        </div>
+        <div className="info-box">
+          <p>
+            ⚡ Cada precio que escribas aparece <strong>al instante</strong> en todos los dispositivos conectados.<br/><br/>
+            📱 Solo abre este link desde cualquier celular o PC y entra con tu nombre.<br/><br/>
+            🏆 El ranking se actualiza automáticamente en tiempo real.
+          </p>
+        </div>
+        <input type="text" className="login-input" placeholder="Tu nombre"
+          value={myName} onChange={e => setMyName(e.target.value)}
+          onKeyDown={e => e.key==="Enter" && handleJoin()}
+        />
+        <button onClick={handleJoin} className="login-btn">Entrar</button>
+        {onlineNames.length > 0 && (
+          <div className="login-users">
+            Usuarios activos: {onlineNames.join(", ")}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  // ── MAIN VIEW ──
+  return (
+    <div className="main">
+      {toast && <div className="toast">{toast}</div>}
+
+      {/* Header */}
+      <div className="header">
+        <div>
+          <div className="tag">EDES-LP-NGR-01-2025</div>
+          <h1>Ranking Ofertas Económicas</h1>
+        </div>
+        <div className="pills">
+          <span className="pill me">👤 {myName}</span>
+          <span className="pill online">🟢 {onlineCount} online</span>
+          {others.map(u => <span key={u} className="pill user">📡 {u}</span>)}
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="actions">
+        <button onClick={handleExportExcel} className="act-btn green">📊 Exportar Excel</button>
+        <button onClick={() => setShowImport(s => !s)} className="act-btn indigo">📥 Importar</button>
+        <button onClick={handleReset} className="act-btn red">🗑 Mis Datos</button>
+        <button onClick={handleResetAll} className="act-btn red">💣 Borrar Todo</button>
+      </div>
+
+      {/* Filter */}
+      <div style={{maxWidth:1700,margin:"0 auto 8px",display:"flex",gap:8,alignItems:"center"}}>
+        <span style={{fontSize:11,color:"var(--text3)"}}>🔍</span>
+        <input
+          type="text"
+          value={filter}
+          onChange={e => setFilter(e.target.value)}
+          placeholder="Filtrar por nombre de proyecto..."
+          style={{
+            flex:1, padding:"8px 14px", fontSize:13, borderRadius:8,
+            border:"1px solid var(--border2)", background:"var(--surface)",
+            color:"#fff", outline:"none", fontFamily:"var(--font)"
+          }}
+        />
+        {filter && (
+          <button onClick={() => setFilter("")}
+            style={{padding:"6px 12px",fontSize:11,borderRadius:8,border:"1px solid var(--border)",background:"transparent",color:"var(--text3)",cursor:"pointer"}}>
+            ✕ Limpiar
+          </button>
+        )}
+      </div>
+
+      {/* Import */}
+      {showImport && (
+        <div className="import-panel">
+          <p style={{fontSize:11,color:"var(--indigo)",margin:"0 0 8px",fontWeight:600}}>
+            📥 Pega código de WhatsApp (respaldo manual):
+          </p>
+          <textarea value={importText} onChange={e => setImportText(e.target.value)}
+            placeholder="Pega el código aquí..."
+          />
+          <div style={{display:"flex",gap:8,marginTop:8}}>
+            <button onClick={handleImport} style={{padding:"8px 20px",fontSize:12,fontWeight:700,borderRadius:8,border:"none",background:"var(--indigo)",color:"#000",cursor:"pointer"}}>
+              ✅ Importar
+            </button>
+            <button onClick={() => {setShowImport(false);setImportText("");}}
+              style={{padding:"8px 16px",fontSize:11,borderRadius:8,border:"1px solid var(--border)",background:"transparent",color:"var(--text3)",cursor:"pointer"}}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Info bar */}
+      <div className="info-bar">
+        <span>Menor precio gana</span>
+        <span>Empate → mayor MWn</span>
+        <span>Límite: {CAP_MAX} MW</span>
+        <span>Acumulado: <strong>{cum.toFixed(1)}</strong> MW</span>
+        <span>{has.length}/{PROJECTS.length} con precio</span>
+      </div>
+
+      {/* Table */}
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style={{width:40}}>#</th>
+              <th style={{textAlign:"left",minWidth:160}}>Proyecto</th>
+              <th style={{textAlign:"left",minWidth:80}}>Desarr.</th>
+              <th style={{width:55}}>MWn</th>
+              <th style={{minWidth:130,background:"var(--amber-dim)",color:"var(--amber)"}}>✏️ Mi Precio</th>
+              {others.map(u => <th key={u} style={{color:"var(--indigo)",minWidth:85}}>{u}</th>)}
+              <th style={{color:"var(--green)",width:90}}>Precio Menor</th>
+              <th style={{width:75}}>MW Acum.</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.filter(p => {
+              if (!filter.trim()) return true;
+              const f = filter.toLowerCase();
+              return p.nm.toLowerCase().includes(f) || p.dv.toLowerCase().includes(f);
+            }).map(p => {
+              const isR = p.rank != null;
+              const rowClass = isR ? (p.ok ? "row-ok" : "row-over") : "";
+              return (
+                <tr key={p.id} className={rowClass}>
+                  <td style={{textAlign:"center"}}>
+                    {isR ? <Medal r={p.rank}/> : <span style={{color:"var(--text3)",opacity:.3}}>—</span>}
+                  </td>
+                  <td className="proj-name">{p.nm}</td>
+                  <td className="proj-dev">{p.dv}</td>
+                  <td className="mw">{p.mw}</td>
+                  <td className="price-cell mine">
+                    <input type="number" step="0.000001" min="0" placeholder="US$/kWh"
+                      className="price-input"
+                      value={inputs[p.id] ?? ""}
+                      onChange={e => savePrice(p.id, e.target.value)}
+                    />
+                  </td>
+                  {others.map(u => (
+                    <td key={u} className={"price-cell " + (p.byUser[u] != null ? "other" : "empty")}>
+                      {p.byUser[u] != null ? p.byUser[u].toFixed(6) : "—"}
+                    </td>
+                  ))}
+                  <td className={"price-cell best " + (p.minPEO == null ? "empty" : "")}>
+                    {p.minPEO != null ? p.minPEO.toFixed(6) : "—"}
+                  </td>
+                  <td className={isR ? (p.ok ? "cum-ok" : "cum-over") : "price-cell empty"}>
+                    {isR ? <>{p.cum.toFixed(1)}{!p.ok && " ⚠️"}</> : "—"}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="footer">
+        <span>🟢 Dentro de {CAP_MAX} MW</span>
+        <span>🔴 Excede límite</span>
+        <span>⚡ Sincronización en tiempo real via Firebase</span>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+</body>
+</html>
